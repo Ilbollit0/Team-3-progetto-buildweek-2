@@ -1,30 +1,129 @@
 /* ============================================================
    EpiTunes — CSS dell'app
-   Layout a tre zone (sidebar, main, player), tema scuro ispirato
-   a Spotify. Bootstrap si carica prima di questo file: a parità
-   di selettore vincono queste regole.
+   Layout a tre zone (sidebar, main, player), pensato per essere
+   facile da usare a ogni età: testo grande, bottoni con la scritta,
+   aree da toccare di almeno 44px, contrasto alto.
+   Bootstrap si carica prima di questo file: a parità di selettore
+   vincono queste regole.
+
+   TEMI E ACCESSIBILITÀ (classi e attributi su <html>, da theme.js e common.js)
+   - data-theme="dark" | "light"
+   - .a11y-large-text, .a11y-contrast, .a11y-reduce-motion, .hide-explicit
+   Le misure sono in rem: con "Testo più grande" cresce tutto insieme.
 
    RESPONSIVE (mobile-first)
-   - Stile base = mobile (sotto i 768px)
-   - In fondo al file, tutte insieme: prima md (768px), poi lg (992px)
+   - Stile base = telefono
+   - In fondo al file, tutte insieme: md (768px), poi lg (992px)
    ============================================================ */
 
 /* ============================ Token ============================ */
-@import url("https://fonts.googleapis.com/css2?family=Science+Gothic:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Science+Gothic:wght@100..900&display=swap");
 
+/* Tema scuro (predefinito) */
 :root {
-  --bg-base: #121212;
-  --bg-elev: #181818;
-  --bg-elev-hover: #282828;
-  --bg-sidebar: #000;
-  --text-primary: #fff;
-  --text-secondary: #b3b3b3;
-  --success: #1ed760; /* verde "play" */
-  --danger: #e25555;
-  --border: #2a2a2a;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  --font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial,
+    sans-serif;
+  --bg: #0f1218;
+  --bg-glow: #1a2130;
+  --surface: #171c26;
+  --surface-2: #202735;
+  --surface-3: #2a3243;
+  --border: #2f3849;
+  --text: #f3f5fa;
+  --text-2: #b9c1cf;
+  --text-3: #8f98aa;
+  --accent: #1ed760;
+  --accent-hover: #42e47b;
+  --accent-text: #3ee07a;
+  --on-accent: #052610;
+  --heart: #ff5c7a;
+  --danger: #ff6170;
+  --focus: #8ab4ff;
+  --overlay: rgba(10, 12, 18, 0.72);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --sidebar-w: 17rem;
+}
+
+/* Tema chiaro */
+[data-theme="light"] {
+  --bg: #f3f5f9;
+  --bg-glow: #e4ecf7;
+  --surface: #ffffff;
+  --surface-2: #edf0f5;
+  --surface-3: #e0e5ee;
+  --border: #cfd6e2;
+  --text: #121620;
+  --text-2: #445064;
+  --text-3: #5f6a7d;
+  --accent: #1ed760;
+  --accent-hover: #18c455;
+  --accent-text: #0a7a39;
+  --on-accent: #052610;
+  --heart: #d6244a;
+  --danger: #c62839;
+  --focus: #1d5fd1;
+  --overlay: rgba(255, 255, 255, 0.82);
+  --shadow: 0 10px 28px rgba(25, 35, 55, 0.12);
+}
+
+/* Alto contrasto: bianco e nero netti, bordi sempre visibili */
+.a11y-contrast {
+  --bg: #000;
+  --bg-glow: #000;
+  --surface: #000;
+  --surface-2: #121212;
+  --surface-3: #1e1e1e;
+  --border: #ffffff;
+  --text: #ffffff;
+  --text-2: #ffffff;
+  --text-3: #f0f0f0;
+  --accent: #3dff8a;
+  --accent-hover: #7dffb0;
+  --accent-text: #3dff8a;
+  --heart: #ff7d96;
+  --focus: #ffd400;
+  --overlay: rgba(0, 0, 0, 0.85);
+}
+
+[data-theme="light"].a11y-contrast {
+  --bg: #fff;
+  --bg-glow: #fff;
+  --surface: #fff;
+  --surface-2: #f2f2f2;
+  --surface-3: #e6e6e6;
+  --border: #000;
+  --text: #000;
+  --text-2: #000;
+  --text-3: #111;
+  --accent: #0c8a3e;
+  --accent-hover: #0a7434;
+  --accent-text: #005a24;
+  --on-accent: #fff;
+  --heart: #b0002a;
+  --focus: #0040c0;
+  --overlay: rgba(255, 255, 255, 0.92);
+}
+
+/* Testo più grande: tutte le misure in rem crescono insieme */
+html.a11y-large-text {
+  font-size: 118.75%;
+}
+
+/* Meno movimento: niente animazioni né transizioni */
+.a11y-reduce-motion *,
+.a11y-reduce-motion *::before,
+.a11y-reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Contenuti espliciti nascosti dalle impostazioni */
+.hide-explicit [data-explicit="true"] {
+  display: none !important;
 }
 
 /* ============================ Base ============================ */
@@ -33,16 +132,20 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Pagina a tutto schermo: scorre solo il main */
 html,
 body {
   height: 100%;
   margin: 0;
-  background: var(--bg-base);
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
   overflow: hidden;
 }
 
@@ -53,18 +156,55 @@ a {
 
 button {
   font-family: inherit;
+  color: inherit;
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Il focus della tastiera si vede sempre */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Link "Vai al contenuto": compare solo usando la tastiera */
+.skip-link {
+  position: fixed;
+  top: -4rem;
+  left: 1rem;
+  z-index: 3000;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+
+  &:focus {
+    top: 1rem;
+  }
 }
 
 /* ============================ Pattern condivisi ============================ */
 
 /* Testo su una riga, con i puntini se è troppo lungo */
-.sidebar-list li,
 .card-title,
 .card-sub,
 .track-title,
+.track-artist,
 .player-title,
-.player-artist {
+.player-artist,
+.sidebar-item span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -73,7 +213,9 @@ button {
 /* Immagini che riempiono il loro riquadro */
 .card-image-wrap img,
 .album-cover img,
-.player-cover img {
+.player-cover img,
+.playlist-cover img,
+.picker-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -81,56 +223,192 @@ button {
 }
 
 /* Bottoni tondi con l'icona al centro */
-.brand-mark,
-.nav-btn,
 .card-play,
 .card-fav,
-.btn-play-big,
-.btn-play {
-  border-radius: 50%;
-  display: grid;
+.card-add,
+.btn-play,
+.btn-ctrl,
+.track-fav,
+.track-add,
+.track-remove,
+.turntable-btn {
+  display: inline-grid;
   place-items: center;
-}
-
-/* Copertina tonda (artisti) */
-.card-image-wrap.round,
-.album-cover.round {
   border-radius: 50%;
+  border: none;
+  flex-shrink: 0;
 }
 
-/* ============================ Logo (sidebar e login) ============================ */
+/* Elementi in fila che vanno a capo: pillole, bottoni sotto la biografia */
+.chip-group,
+.artist-bio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Titolo e sottotitolo uno sotto l'altro, accorciabili coi puntini */
+.track-main,
+.picker-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Bollino "E" dei brani espliciti */
+.explicit-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.4em;
+  border-radius: 4px;
+  background: var(--text-3);
+  color: var(--bg);
+  font-size: 0.7em;
+  font-weight: 900;
+  vertical-align: 0.15em;
+}
+
+/* ============================ Bottoni ============================ */
+
+/* Bottone principale: pillola verde con icona e scritta */
+.btn-epi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    background: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Bottone secondario: bordo e sfondo trasparente */
+.btn-epi-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  &.is-fav i {
+    color: var(--heart);
+  }
+}
+
+.btn-epi-danger {
+  background: var(--danger);
+  color: #fff;
+
+  &:hover {
+    background: var(--danger);
+    color: #fff;
+    filter: brightness(1.1);
+  }
+}
+
+.btn-epi-danger-text {
+  color: var(--danger);
+
+  &:hover {
+    color: var(--danger);
+  }
+}
+
+.btn-epi-sm {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+}
+
+.btn-epi-lg {
+  min-height: 3.5rem;
+  font-size: 1.1rem;
+}
+
+/* Bottone che sembra un link */
+.btn-link-epi {
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  color: var(--accent-text);
+  font-weight: 700;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Bottone piccolo della sidebar ("+ Nuova") */
+.btn-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 800;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* ============================ Logo ============================ */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
   background: #f5efe6;
-  color: var(--success);
+  color: #13a84a;
   font-weight: 900;
   font-family: "Science Gothic", sans-serif;
-  /* vince sulla classe rounded di Bootstrap, che ha già !important */
-  border-radius: 50% !important;
 }
 
 .brand-e,
 .brand-t {
-  color: var(--success);
+  color: var(--accent-text);
 }
 
-/* Gabriel: il nome si vede sempre, nella barra e nella sidebar */
 .brand-text {
-  display: inline;
   font-family: "Science Gothic", sans-serif;
-}
-
-/* Logo nel Login */
-.auth-brand {
-  font-size: 24px;
-  letter-spacing: 0.5px;
-
-  .brand-mark {
-    width: 34px;
-    height: 34px;
-  }
 }
 
 /* ============================ Layout 3 zone ============================ */
@@ -139,194 +417,516 @@ button {
 .app {
   display: grid;
   grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr 90px;
+  grid-template-rows: auto 1fr auto;
   grid-template-areas:
     "sidebar"
     "main"
     "player";
   height: 100vh;
+  height: 100dvh;
 }
 
 /* Main: l'unica zona che scorre */
 .main {
   grid-area: main;
-  background: linear-gradient(180deg, #1f1f1f 0%, var(--bg-base) 280px);
+  background: radial-gradient(
+    ellipse at top,
+    var(--bg-glow) 0%,
+    var(--bg) 22rem
+  );
   overflow-y: auto;
   position: relative;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.page {
+  padding: 0.5rem 1rem 3rem;
+}
+
+.page-title {
+  margin: 0.5rem 0 1rem;
+  font-size: 2rem;
+}
+
+.page-lead {
+  margin: -0.5rem 0 1.5rem;
+  color: var(--text-2);
+  font-size: 1.05rem;
+}
+
+/* Titolo di sezione con un bottone a destra */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+/* Riquadro al posto di una lista vuota: dice cosa fare */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: 1.05rem;
+
+  p {
+    margin: 0;
+  }
 }
 
 /* ============================ Sidebar ============================ */
 
-/* Gabriel: telefono e tablet barra con logo e hamburger, completa da lg. Luca: su mobile barra con logo, Home e Cerca */
+/* Gabriel: telefono e tablet barra con logo e hamburger, completa da lg */
 .sidebar {
   grid-area: sidebar;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  background: var(--bg-sidebar);
-  padding: 8px 16px;
+  gap: 0.5rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 1rem;
   overflow-y: auto;
+  z-index: 10;
 
-  /* Gabriel: hamburger a destra della barra, su telefono e tablet */
+  .brand {
+    min-height: 2.75rem;
+  }
+
+  /* Gabriel: hamburger a destra della barra, su telefono e tablet; con la scritta "Menu" */
   .menu-btn {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: none;
-    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
     background: transparent;
-    color: var(--text-primary);
-    font-size: 20px;
+    font-weight: 800;
+
+    i {
+      font-size: 1.15rem;
+    }
 
     &:hover {
-      background: var(--bg-elev-hover);
+      background: var(--surface-2);
     }
   }
 
   /* Gabriel: menu sotto la barra su telefono e tablet (lo apre l'hamburger); da lg sempre visibile */
   .sidebar-menu {
     flex-basis: 100%;
-    max-height: 60vh;
+    max-height: 65vh;
     overflow-y: auto;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 700;
-    font-size: 18px;
-    letter-spacing: 0.5px;
-  }
-
-  /* Navigazione: Home e Cerca in colonna */
+  /* Pagine: righe alte, icona e scritta */
   .sidebar-nav {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 8px;
+    gap: 0.25rem;
+    margin: 0.5rem 0 1rem;
+  }
 
-    a {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      color: var(--text-secondary);
-      font-weight: 600;
+  .sidebar-nav a,
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 0.9rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: left;
 
-      &:hover {
-        color: var(--text-primary);
-        background: var(--bg-elev-hover);
-      }
+    &:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
 
-      &.active {
-        color: var(--text-primary);
-        background: var(--bg-elev);
-      }
+    &.active {
+      color: var(--text);
+      background: var(--surface-3);
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
 
-      .ico {
-        font-size: 18px;
-        width: 22px;
-        text-align: center;
-      }
+    .ico {
+      width: 1.5rem;
+      font-size: 1.15rem;
+      text-align: center;
     }
   }
 
-  /* Preferiti: titolo e lista, nel menu di telefono e tablet e nella sidebar da lg */
+  .sidebar-section {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+  }
+
   .sidebar-section-title {
-    display: block;
+    margin: 0.25rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 1px;
-    color: var(--text-secondary);
-    padding: 16px 12px 8px;
-    margin: 0;
+    color: var(--text-3);
   }
 
   .sidebar-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 0 4px;
-    list-style: none;
+    gap: 0.1rem;
     margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-    li {
-      padding: 6px 8px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      border-radius: 4px;
+  .sidebar-group {
+    margin: 0.6rem 0.9rem 0.2rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text);
+  }
 
-      &:hover {
-        color: var(--text-primary);
-        background: var(--bg-elev);
-      }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 2.6rem;
+    padding: 0 0.9rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.95rem;
+    text-align: left;
+
+    i {
+      width: 1rem;
+      color: var(--text-3);
     }
+
+    span:not(.sidebar-count) {
+      flex: 1;
+    }
+
+    &:hover,
+    &.active {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+  }
+
+  .sidebar-count {
+    min-width: 1.6rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text-2);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .sidebar-empty {
+    margin: 0.25rem 0.9rem;
+    color: var(--text-3);
+    font-size: 0.9rem;
+  }
+
+  .sidebar-footer {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
   }
 }
 
 /* ============================ Topbar ============================ */
 
-/* Topbar: frecce e utente, ferma in cima mentre il main scorre */
+/* Topbar: freccia e utente, ferma in cima mentre il main scorre */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: rgba(18, 18, 18, 0.7);
-  backdrop-filter: blur(20px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 24px;
+  min-height: 4rem;
+  padding: 0.6rem 1rem;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(16px);
 
-
-  
   .topbar-nav {
     display: flex;
-    gap: 8px;
+    gap: 0.5rem;
+  }
 
-    /* Luca: frecce nascoste; ‹ compare solo in Album e Artista, per tornare indietro */
-    .nav-btn {
-      display: none;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      font-size: 18px;
-      line-height: 1;
+  /* Freccia con la scritta "Indietro" */
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-weight: 800;
 
-      .main:has(.album-page, .artist-page) &[aria-label="Indietro"] {
-        display: grid;
-      }
+    &:hover {
+      background: var(--surface-2);
     }
   }
 
-  /* Luca: pallino alto come le frecce; con le iniziali è tondo, con un nome lungo si allarga */
+  /* Pallino con le iniziali, apre il menu dell'utente */
   .user-pill {
     display: grid;
     place-items: center;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 6px;
-    background: rgba(0, 0, 0, 0.6);
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.6rem;
+    border: none;
     border-radius: 999px;
-    font-weight: 600;
-    font-size: 13px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 900;
+    font-size: 0.95rem;
+  }
+
+  .dropdown-menu {
+    min-width: 15rem;
+    padding: 0.5rem;
+    border-color: var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+
+    &:hover {
+      background: var(--surface-2);
+    }
+
+    i {
+      width: 1.25rem;
+      color: var(--text-3);
+    }
   }
 }
 
-/* ============================ Pagine ============================ */
+/* ============================ Home ============================ */
 
-.home,
-.search,
-.album-page,
-.artist-page {
-  padding: 16px 24px 32px;
+.greeting {
+  margin: 0.5rem 0 1.25rem;
+  font-size: 1.9rem;
+}
+
+/* Primi passi per chi non ha ancora ascoltato niente */
+.tips {
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+  }
+}
+
+.tips-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 1.05rem;
+  }
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--surface-3);
+    color: var(--accent-text);
+  }
+}
+
+/* Artista suggerito: foto grande con sfumatura, testi e bottoni sopra */
+.home-hero {
+  position: relative;
+  margin-bottom: 2.5rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.home-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 25%;
+  opacity: 0.55;
+  transition: background-image 0.3s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, var(--surface) 15%, transparent 85%);
+  }
+}
+
+.home-hero-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-height: 15rem;
+  padding: 1.5rem;
+}
+
+.home-hero-title {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.hero-artists {
+  position: relative;
+  padding: 0 1.5rem 1.25rem;
+}
+
+.hero-artists-title {
+  margin: 0 0 0.6rem;
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+.hero-artists-track {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+  scroll-snap-type: x mandatory;
+}
+
+/* Bottone di un artista: foto tonda e nome */
+.hero-artist {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 6.5rem;
+  flex-shrink: 0;
+  padding: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  scroll-snap-align: start;
+
+  img {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--surface-3);
+  }
+
+  span {
+    width: 100%;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &.is-active {
+    border-color: var(--accent);
+  }
+}
+
+.home-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.home-row {
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+    color: var(--text-2);
+  }
+
+  /* Righe di Bootstrap della Home: spazio tra le card */
+  .row {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+  }
 }
 
 /* ============================ Cerca ============================ */
@@ -334,37 +934,75 @@ button {
 /*Francesca: contenitore input ricerca + pulsante X interno*/
 .search-box {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   width: 100%;
-  max-width: 380px;
+  max-width: 40rem;
+
+  .search-icon {
+    position: absolute;
+    left: 1.25rem;
+    color: var(--text-3);
+    font-size: 1.1rem;
+    pointer-events: none;
+  }
 
   #search-input {
     width: 100%;
-    padding: 0.65rem 2.4rem 0.65rem 1.25rem;
-    border: 0;
+    min-height: 3.5rem;
+    padding: 0 3.25rem 0 3.25rem;
+    border: 2px solid var(--border);
     border-radius: 999px;
-    background: #fff;
-    color: var(--bg-base);
-    font-size: 0.9rem;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.1rem;
     outline: none;
+
+    &::placeholder {
+      color: var(--text-3);
+    }
+
+    &:focus {
+      border-color: var(--accent);
+    }
+
+    /* la X del browser no: c'è già la nostra, più grande */
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
   }
 
   .search-clear-btn {
     position: absolute;
-    top: 50%;
-    right: 14px;
-    transform: translateY(-50%);
-    padding: 0 4px;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
     border: 0;
-    background: transparent;
-    color: #555;
-    font-size: 1.35rem;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 1.5rem;
     line-height: 1;
 
     &:hover {
-      color: #000;
+      background: var(--surface-3);
     }
+  }
+}
+
+.search-help {
+  margin: 0.6rem 0 0 1rem;
+  color: var(--text-3);
+  font-size: 0.9rem;
+
+  kbd {
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: var(--surface-3);
+    color: var(--text);
+    font-size: 0.8rem;
   }
 }
 
@@ -372,299 +1010,467 @@ button {
 .recent-search-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem 0 1.1rem;
   border-radius: 999px;
-  background: #242424;
-  color: #fff;
-  border: 1px solid #333;
-  font-size: 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-weight: 700;
   cursor: pointer;
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: #333;
+    background: var(--surface-3);
   }
 
   .chip-remove {
-    color: #999;
-    font-weight: 700;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--text-2);
+    font-size: 1.2rem;
     line-height: 1;
 
     &:hover {
-      color: #fff;
+      background: var(--surface);
+      color: var(--text);
     }
   }
 }
 
 /* ============================ Righe e griglia ============================ */
 
-/* Riga di Home e Cerca: titolo e griglia di card */
-.row {
-  margin-top: 24px;
+/* Sezione di Cerca e Artista: titolo e griglia di card.
+   Ha anche la classe .row di Bootstrap: azzero i suoi margini negativi e la sua griglia */
+section.row {
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  display: block;
+  margin: 2rem 0 0;
 
   h2 {
-    margin: 0 0 12px;
-    font-size: 22px;
-    font-weight: 700;
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: 1.5rem;
   }
+}
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 16px;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+
+  /* il messaggio di lista vuota occupa tutta la riga */
+  > .empty-state {
+    grid-column: 1 / -1;
   }
 }
 
 /* ============================ Card ============================ */
 
-/* Card di brano, album o artista */
+/* Card di brano, album, artista o playlist */
 .card {
-  background: var(--bg-elev);
-  /* Luca: colore e bordo nostri, non quelli di Bootstrap */
-  color: var(--text-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  padding: 14px;
-  transition: background 0.18s ease;
   position: relative;
+  height: 100%;
+  padding: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+  /* Luca: colore e bordo nostri, non quelli di Bootstrap */
+  color: var(--text);
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover {
-    background: var(--bg-elev-hover);
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+
+  &.is-playing {
+    border-color: var(--accent);
   }
 
   .card-image-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
+    margin-bottom: 0.75rem;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    margin-bottom: 12px;
-    background: #000;
-  }
+    background: var(--surface-3);
 
-  .card-title {
-    font-weight: 700;
-    font-size: 14px;
-    margin: 0 0 4px;
-  }
-
-  .card-sub {
-    color: var(--text-secondary);
-    font-size: 12px;
-    margin: 0;
-  }
-
-  /* Play: sale e compare al passaggio sulla card */
-  .card-play {
-    position: absolute;
-    right: 22px;
-    bottom: 82px;
-    width: 48px;
-    height: 48px;
-    background: var(--success);
-    color: #000;
-    border: none;
-    font-size: 20px;
-    box-shadow: var(--shadow);
-    opacity: 0;
-    transform: translateY(8px);
-    transition:
-      opacity 0.2s,
-      transform 0.2s;
-  }
-
-  /* Cuore: compare al passaggio, resta acceso sui preferiti */
-  .card-fav {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 32px;
-    height: 32px;
-    background: rgba(0, 0, 0, 0.5);
-    color: #fff;
-    border: none;
-    font-size: 16px;
-    opacity: 0;
-    transition: opacity 0.2s;
-
-    &.is-fav {
-      opacity: 1;
-      color: var(--danger);
+    &.round {
+      border-radius: 50%;
     }
   }
 
-  &:hover .card-play {
-    opacity: 1;
-    transform: translateY(0);
+  .card-title {
+    margin: 0 0 0.15rem;
+    font-size: 1rem;
+    font-weight: 800;
   }
 
-  &:hover .card-fav {
-    opacity: 1;
+  .card-sub {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.9rem;
+  }
+
+  /* Riproduci: sempre visibile, in basso a destra sulla copertina */
+  .card-play {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 3rem;
+    height: 3rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1.1rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: scale(1.08);
+      background: var(--accent-hover);
+    }
+  }
+
+  /* Cuore e "+": in alto a destra sulla copertina, sempre visibili */
+  .card-fav,
+  .card-add {
+    position: absolute;
+    top: 1.25rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    background: var(--overlay);
+    color: var(--text);
+    font-size: 1.15rem;
+    backdrop-filter: blur(6px);
+
+    &:hover {
+      background: var(--surface);
+    }
+  }
+
+  .card-fav {
+    right: 1.25rem;
+
+    &.is-fav {
+      color: var(--heart);
+    }
+  }
+
+  .card-add {
+    right: 4.1rem;
+    font-size: 1rem;
+  }
+
+  .card-remove {
+    color: var(--danger);
   }
 }
 
-/* ============================ Hero album / artista ============================ */
+/* Copertina di una playlist: una copertina, un mosaico di 4 o un'icona */
+.playlist-cover {
+  display: grid;
+  overflow: hidden;
+  background: var(--surface-3);
+
+  &.is-mosaic {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  &.is-empty {
+    place-items: center;
+    color: var(--text-3);
+    font-size: 2.5rem;
+  }
+}
+
+/* ============================ Hero album / artista / playlist ============================ */
 
 /* Gabriel: hero mobile-first. Mobile: cover sopra, testi sotto; da md affiancati */
 .album-hero,
 .artist-hero {
   display: flex;
   flex-direction: column;
-  gap: 24px;
   align-items: flex-start;
-  padding: 24px 0 16px;
+  gap: 1.25rem;
+  padding: 1rem 0;
 
   .album-cover {
-    width: 160px;
-    height: 160px;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: #000;
-    box-shadow: var(--shadow);
+    width: 11rem;
+    height: 11rem;
     flex-shrink: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-3);
+    box-shadow: var(--shadow);
+
+    &.round {
+      border-radius: 50%;
+    }
+
+    &.is-empty {
+      font-size: 3.5rem;
+    }
   }
 
   .hero-meta {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0.4rem;
     min-width: 0;
   }
 
-  .hero-kicker {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-
   .hero-title {
-    font-size: clamp(32px, 6vw, 72px);
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3.75rem);
     font-weight: 900;
     line-height: 1.05;
-    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .hero-sub {
-    color: var(--text-secondary);
-    font-size: 14px;
     margin: 0;
+    color: var(--text-2);
+    font-size: 1.05rem;
+  }
+
+  .hero-artist-link {
+    margin-right: 0.3em;
+    color: var(--text);
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
   }
 }
 
-/* Azioni sotto l'hero: Play grande */
+.hero-kicker {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Azioni sotto l'hero: Riproduci grande, Salva, Aggiungi, Segui */
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 16px 0 24px;
+  gap: 0.75rem;
+  padding: 0.5rem 0 1.5rem;
 
   .btn-play-big {
-    width: 56px;
-    height: 56px;
-    background: var(--success);
-    color: #000;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    padding: 0 1.6rem;
     border: none;
-    font-size: 24px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1.1rem;
+    font-weight: 900;
+    box-shadow: var(--shadow);
+
+    &:hover {
+      background: var(--accent-hover);
+    }
+  }
+}
+
+/* Biografia dell'artista */
+.artist-bio {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+
+  h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.4rem;
+  }
+
+  .artist-bio-text {
+    margin: 0 0 1rem;
+    color: var(--text-2);
+    font-size: 1.05rem;
+    max-width: 65ch;
   }
 }
 
 /* ============================ Tracklist ============================ */
 
-.tracklist {
-  margin-top: 8px;
+.tracklist,
+.top-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  > h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+  }
 }
 
-/* Riga del brano, in Album e Artista: numero, titolo, durata, cuore */
+/* Riga del brano: numero, titolo (e artista), durata, cuore, "+" o "togli" */
 .track-row {
   display: grid;
-  grid-template-columns: 32px 1fr 80px 48px;
+  grid-template-columns: 2rem minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.5rem;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color 0.15s;
 
   &:hover {
-    background: var(--bg-elev);
+    background: var(--surface-2);
   }
 
   &.is-playing {
-    color: var(--success);
+    background: var(--surface-2);
+    box-shadow: inset 4px 0 0 var(--accent);
+
+    .track-title,
+    .track-num {
+      color: var(--accent-text);
+    }
   }
 
   .track-num {
-    color: var(--text-secondary);
+    color: var(--text-3);
     text-align: center;
+    font-weight: 700;
   }
 
   .track-title {
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 1rem;
   }
 
+  .track-artist {
+    color: var(--text-2);
+    font-size: 0.9rem;
+  }
+
+  /* su telefono la durata si nasconde, per lasciare spazio al titolo */
   .track-time {
-    color: var(--text-secondary);
+    display: none;
+    color: var(--text-3);
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
-  .track-fav {
+  .track-fav,
+  .track-add,
+  .track-remove {
+    width: 2.75rem;
+    height: 2.75rem;
     background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 16px;
+    color: var(--text-2);
+    font-size: 1.15rem;
 
-    &.is-fav {
-      color: var(--danger);
+    &:hover {
+      background: var(--surface-3);
+      color: var(--text);
     }
+  }
+
+  .track-fav.is-fav {
+    color: var(--heart);
+  }
+
+  .track-remove:hover {
+    color: var(--danger);
+  }
+}
+
+/* ============================ Libreria ============================ */
+
+.lib-section {
+  margin-bottom: 2.5rem;
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
   }
 }
 
 /* ============================ Player ============================ */
 
-/* Gabriel: player mobile-first. Mobile: brano e controlli; da md tre colonne col volume */
+/* Gabriel: player mobile-first. Mobile: brano sopra, controlli sotto; da md tre colonne col volume */
 .player {
   grid-area: player;
-  background: var(--bg-elev);
-  border-top: 1px solid var(--border);
-  padding: 12px 16px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem 0.75rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  z-index: 10;
 
   /* Brano in corso: copertina, titolo, artista */
   .player-track {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 0.75rem;
     min-width: 0;
+  }
 
-    .player-cover {
-      width: 56px;
-      height: 56px;
-      border-radius: 4px;
-      background: #000;
-      overflow: hidden;
-      flex-shrink: 0;
+  /* La copertina è un bottone: apre il giradischi */
+  .player-cover {
+    width: 3.25rem;
+    height: 3.25rem;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface-3);
+
+    img:not([src]),
+    img[src=""] {
+      visibility: hidden;
     }
+  }
 
-    .player-meta {
-      min-width: 0;
-    }
+  .player-meta {
+    min-width: 0;
+  }
 
-    .player-title {
-      font-size: 13px;
-      font-weight: 600;
-      margin: 0;
-    }
+  .player-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+  }
 
-    .player-artist {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin: 0;
+  .player-artist {
+    display: block;
+    color: var(--text-2);
+    font-size: 0.9rem;
+
+    &[href]:hover {
+      color: var(--text);
+      text-decoration: underline;
     }
   }
 
@@ -673,199 +1479,865 @@ button {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 0.25rem;
+    min-width: 0;
+  }
 
-    .player-controls {
-      display: flex;
-      align-items: center;
-      gap: 16px;
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-      .btn-ctrl {
-        background: transparent;
-        border: none;
-        color: var(--text-secondary);
-        font-size: 16px;
-        position: relative;
+  .btn-ctrl {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 1.1rem;
 
-        &:hover {
-          color: var(--text-primary);
-        }
-
-        /* Francesca: colore verde Spotify quando shuffle o repeat sono attivi */
-        &.is-active {
-          color: var(--success);
-        }
-
-        /* Francesca: puntino verde sotto l'icona attiva come su Spotify */
-        &.is-active::after {
-          content: "";
-          position: absolute;
-          bottom: -4px;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 4px;
-          height: 4px;
-          border-radius: 50%;
-          background: var(--success);
-        }
-      }
-
-      .btn-play {
-        width: 36px;
-        height: 36px;
-        background: #fff;
-        color: #000;
-        border: none;
-        font-size: 14px;
-      }
+    &:hover {
+      color: var(--text);
+      background: var(--surface-2);
     }
 
-    .player-progress {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      max-width: 600px;
-      font-size: 11px;
-      color: var(--text-secondary);
+    /* Francesca: colore verde Spotify quando shuffle o repeat sono attivi */
+    &.is-active {
+      color: var(--accent-text);
+    }
+
+    /* Francesca: puntino verde sotto l'icona attiva come su Spotify */
+    &.is-active::after {
+      content: "";
+      position: absolute;
+      bottom: 0.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0.3rem;
+      height: 0.3rem;
+      border-radius: 50%;
+      background: var(--accent-text);
     }
   }
 
-  /* Volume: compare da md */
+  .btn-play {
+    width: 3.25rem;
+    height: 3.25rem;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 1.15rem;
+
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+
+  .player-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 40rem;
+    color: var(--text-3);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Volume e giradischi: compaiono da md */
   .player-right {
     display: none;
     align-items: center;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 0.75rem;
+  }
 
-    /*Francesca: barra del volume larga la metà rispetto allo spazio destro*/
-    #volume-bar {
-      width: 50%;
-      max-width: 160px;
-      flex: none;
+  .btn-turntable {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 0.9rem;
+    font-weight: 800;
+
+    &:hover {
+      background: var(--surface-2);
     }
   }
 
-  /* Barre di avanzamento e volume: la parte piena diventa verde al passaggio */
-  .progress-bar,
+  .volume-icon {
+    color: var(--text-2);
+  }
+
+  /* Barre di avanzamento e volume: alte da toccare, sottili da vedere */
+  .seek-bar,
   .volume-bar {
-    flex: 1;
-    height: 4px;
-    background: #4d4d4d;
-    border-radius: 2px;
-    /* .progress-bar di Bootstrap ha overflow: hidden, che taglierebbe il pallino */
-    overflow: visible;
-    cursor: pointer;
     position: relative;
+    flex: 1;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--surface-3);
+    cursor: pointer;
     user-select: none;
     touch-action: none;
 
-    .progress-fill,
-    .volume-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--text-primary);
-      border-radius: 2px;
-      position: relative;
-
-      /* Francesca: pallino bianco nascosto a riposo */
-      &::after {
-        content: "";
-        position: absolute;
-        right: -6px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: #fff;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.15s ease;
-      }
+    /* area da toccare più alta della barra */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.7rem 0;
     }
+  }
 
-    &:hover .progress-fill,
-    &:hover .volume-fill {
-      background: var(--success);
+  .volume-bar {
+    flex: none;
+    width: 7rem;
+  }
 
-      /* Francesca: l passaggio del mouse nella barra compare il pallino */
-      &::after {
-        opacity: 1;
-      }
+  .seek-fill,
+  .volume-fill {
+    position: relative;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--accent);
+
+    /* Francesca: pallino bianco sulla parte piena */
+    &::after {
+      content: "";
+      position: absolute;
+      right: -0.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 50%;
+      background: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
     }
   }
 }
 
-/* ============================ Caricamento e login ============================ */
+/* ============================ Finestre (modali Bootstrap) ============================ */
+
+.modal-content {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--border);
+}
+
+.modal-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.modal-message {
+  font-size: 1.05rem;
+}
+
+.modal-footer {
+  gap: 0.5rem;
+}
+
+.form-control {
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+
+  &:focus {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: none;
+  }
+}
+
+/* Profilo: avatar con le iniziali */
+.profile-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+/* Impostazioni */
+.settings-heading {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--text-2);
+}
+
+.theme-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-weight: 800;
+
+  i {
+    font-size: 1.5rem;
+  }
+
+  &[aria-checked="true"] {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+}
+
+.settings-row {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem 0.75rem 3.75rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+
+  .form-check-input {
+    width: 2.5rem;
+    height: 1.4rem;
+    margin-left: -2.9rem;
+    cursor: pointer;
+
+    &:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+  }
+
+  .form-check-label {
+    font-weight: 800;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+}
+
+.settings-help {
+  margin: 0.15rem 0 0;
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+/* Gusti musicali: pillole da premere */
+.taste-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 700;
+
+  i {
+    display: none;
+  }
+
+  &:hover {
+    border-color: var(--text-3);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+
+    i {
+      display: inline;
+    }
+  }
+}
+
+.tastes-count {
+  margin: 0 auto 0 0;
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+/* "Aggiungi a una playlist": elenco delle playlist */
+.picker-what {
+  margin: 0 0 1rem;
+  color: var(--text-2);
+  font-size: 1.05rem;
+}
+
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.picker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: left;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  > i {
+    margin-left: auto;
+    color: var(--accent-text);
+  }
+}
+
+.picker-cover {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-3);
+  color: var(--text-3);
+
+  &.is-mosaic {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.picker-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.picker-count {
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.share-lead {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Messaggio breve che compare in basso e sparisce da solo */
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 9rem;
+  z-index: 2000;
+  max-width: calc(100% - 2rem);
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 1rem);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ============================ Giradischi ============================ */
+
+.turntable-modal {
+  .modal-content {
+    border: none;
+    border-radius: 0;
+    background: radial-gradient(
+      circle at 50% 30%,
+      var(--bg-glow),
+      var(--bg) 70%
+    );
+  }
+
+  .modal-header {
+    border: none;
+  }
+}
+
+.turntable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  min-height: 100%;
+  padding: 1rem;
+}
+
+/* Il piatto: il disco sta su una base, che regge anche il braccio */
+.turntable-deck {
+  position: relative;
+  isolation: isolate;
+  width: min(66vw, 20rem);
+  aspect-ratio: 1 / 1;
+  margin: 2rem 4rem 1rem 1rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8% -24% -8% -8%;
+    z-index: -1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+  }
+}
+
+/* Vinile: solchi fatti con un gradiente ripetuto, copertina al centro */
+.vinyl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+      from 30deg,
+      transparent 0 10%,
+      rgba(255, 255, 255, 0.07) 15%,
+      transparent 20% 60%,
+      rgba(255, 255, 255, 0.07) 65%,
+      transparent 70%
+    ),
+    repeating-radial-gradient(circle, #121212 0 3px, #262626 3px 4px);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 6px #0a0a0a;
+  animation: spin 4s linear infinite;
+  animation-play-state: paused;
+}
+
+.vinyl-label {
+  width: 38%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #0a0a0a;
+}
+
+/* Braccio: perno sulla base, asta e testina; quando suona ruota e si appoggia sui solchi */
+.tonearm {
+  position: absolute;
+  top: 2%;
+  right: -14%;
+  width: 4%;
+  height: 60%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9aa3b2, #e5e9ef, #9aa3b2);
+  transform-origin: 50% 0;
+  transform: rotate(-6deg);
+  transition: transform 0.6s ease;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+
+  /* perno */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 400%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #e5e9ef 0 28%,
+      #9aa3b2 30% 62%,
+      #5b6473 64%
+    );
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, -50%);
+  }
+
+  /* testina */
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -4%;
+    left: 50%;
+    width: 260%;
+    height: 10%;
+    border-radius: 4px;
+    background: #4b5563;
+    transform: translateX(-50%);
+  }
+}
+
+.turntable-modal.is-playing {
+  .vinyl {
+    animation-play-state: running;
+  }
+
+  .tonearm {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.turntable-info {
+  text-align: center;
+}
+
+.turntable-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 900;
+}
+
+.turntable-artist {
+  margin: 0 0 1.25rem;
+  color: var(--text-2);
+  font-size: 1.15rem;
+}
+
+.turntable-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.turntable-btn {
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--surface-2);
+  font-size: 1.3rem;
+
+  &:hover {
+    background: var(--surface-3);
+  }
+}
+
+.turntable-play {
+  width: 4.5rem;
+  height: 4.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.6rem;
+
+  &:hover {
+    background: var(--accent-hover);
+  }
+}
+
+/* ============================ Caricamento ============================ */
 
 .loader {
-  padding: 32px;
+  padding: 2rem;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--text-2);
+  font-size: 1.05rem;
+}
+
+/* ============================ Login ============================ */
+
+.auth-page {
+  overflow: auto;
+  background: radial-gradient(
+    ellipse at top left,
+    var(--bg-glow),
+    var(--bg) 60%
+  );
+}
+
+.auth-layout {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 2rem;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+/* Cosa si può fare: si vede solo su schermi larghi */
+.auth-intro {
+  display: none;
+  max-width: 26rem;
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1.05;
+  }
+}
+
+.auth-features {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.15rem;
+  font-weight: 700;
+
+  i {
+    width: 2rem;
+    color: var(--accent-text);
+  }
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 30rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* Logo nel Login */
+.auth-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+
+  .brand-mark {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+}
+
+/* Gabriel: pillole del login: testo normale, l'attiva verde con testo scuro */
+#auth-tabs {
+  --bs-nav-link-color: var(--text-2);
+  --bs-nav-link-hover-color: var(--text);
+  --bs-nav-pills-link-active-bg: var(--accent);
+  --bs-nav-pills-link-active-color: var(--on-accent);
+  margin-bottom: 1.5rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+
+  .nav-link {
+    min-height: 2.75rem;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+}
+
+.auth-alert {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  font-weight: 700;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* minmax(0, 1fr): senza, la colonna non scende sotto la larghezza naturale dell'input e il Cognome esce dal riquadro */
+.auth-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.auth-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 800;
+}
+
+/* Campo con icona a sinistra ed eventuale occhio a destra */
+.auth-input {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0 0.5rem 0 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+
+  &:focus-within {
+    border-color: var(--accent);
+  }
+
+  > i {
+    color: var(--text-3);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3rem;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 1.05rem;
+    outline: none;
+
+    &::placeholder {
+      color: var(--text-3);
+    }
+  }
+}
+
+.show-password {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+
+  &:hover {
+    background: var(--surface-3);
+  }
+}
+
+.auth-help {
+  margin: 0.35rem 0 0;
+  color: var(--text-3);
+  font-size: 0.9rem;
 }
 
 /*Francesca: bottoni Accedi e Crea account */
 .btn-epitunes {
-  background: var(--success);
-  border-color: var(--success);
-  color: #000;
-  transition:
-    background-color 0.15s ease,
-    transform 0.1s ease;
-
-  &:hover,
-  &:focus {
-    background: #1fdf64;
-    border-color: #1fdf64;
-    color: #000;
-  }
-}
-
-/* Gabriel: pillole del login (Accedi / Registrati): testo bianco, l'attiva verde con testo nero */
-#auth-tabs {
-  --bs-nav-link-color: var(--text-primary);
-  --bs-nav-link-hover-color: var(--text-primary);
-  --bs-nav-pills-link-active-bg: var(--success);
-  --bs-nav-pills-link-active-color: #000;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 /* ============================ Media query ============================ */
 
-/* md, tablet: card più larghe, hero affiancato, player a tre colonne col volume */
+/* md, tablet: pagine più larghe, hero affiancato, player a tre colonne col volume */
 @media (min-width: 768px) {
-  .row .grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  .page {
+    padding: 0.5rem 2rem 3rem;
+  }
+
+  .topbar {
+    padding: 0.6rem 2rem;
+  }
+
+  .greeting,
+  .page-title {
+    font-size: 2.25rem;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  .tips-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-hero-content {
+    min-height: 18rem;
+    padding: 2rem;
+  }
+
+  .hero-artists {
+    padding: 0 2rem 1.5rem;
   }
 
   .album-hero,
   .artist-hero {
     flex-direction: row;
     align-items: flex-end;
+    gap: 2rem;
   }
 
   .album-hero .album-cover,
   .artist-hero .album-cover {
-    width: 220px;
-    height: 220px;
+    width: 14rem;
+    height: 14rem;
+  }
+
+  .track-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 4rem auto auto;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .track-row .track-time {
+    display: block;
   }
 
   .player {
-    grid-template-columns: 1fr 2fr 1fr;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.75rem 1.5rem;
+  }
+
+  .player .player-cover {
+    width: 3.75rem;
+    height: 3.75rem;
   }
 
   .player .player-right {
     display: flex;
+  }
+
+  .app-toast {
+    bottom: 7.5rem;
+  }
+
+  .auth-card {
+    padding: 2.5rem;
   }
 }
 
 /* lg, PC: sidebar completa a sinistra, senza hamburger */
 @media (min-width: 992px) {
   .app {
-    grid-template-columns: 240px 1fr;
-    grid-template-rows: 1fr 90px;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    grid-template-rows: 1fr auto;
     grid-template-areas:
       "sidebar main"
       "player  player";
@@ -873,7 +2345,13 @@ button {
 
   .sidebar {
     display: block;
-    padding: 24px 16px;
+    padding: 1.25rem 0.9rem;
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+  }
+
+  .sidebar .brand {
+    padding: 0 0.6rem 0.75rem;
   }
 
   .sidebar .menu-btn {
@@ -890,11 +2368,13 @@ button {
     display: block;
   }
 
-  .sidebar .brand {
-    padding: 0 8px 24px;
+  .auth-layout {
+    grid-template-columns: 1fr 1fr;
+    max-width: 64rem;
+    margin: 0 auto;
   }
 
-  .sidebar .sidebar-nav {
-    margin-bottom: 24px;
+  .auth-intro {
+    display: block;
   }
 }

@@ -1,141 +1,271 @@
 <!doctype html>
 <html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EpiTunes — Album</title>
+    <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml" />
+    <!-- Gabriel: tema e accessibilità applicati subito, prima che la pagina si disegni -->
+    <script src="assets/js/theme.js"></script>
+    <!-- Gabriel: percorsi di CSS e JS aggiornati alla cartella assets/ -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Francesca: link icone -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="assets/css/app.css" />
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EpiTunes — Album</title>
-  <!-- Francesca: link BOOTSTRAP/ -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
-  <!-- Francesca: link icone -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <!-- Francesca: percorso CSS aggiornato alla cartella assets/ -->
-  <link rel="stylesheet" href="assets/css/app.css" />
-</head>
+  <body>
+    <!-- Gabriel: per chi usa la tastiera, salta direttamente al contenuto -->
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <div class="app">
+      <!--Francesca: sidebar fissa-->
+      <aside class="sidebar" aria-label="Menu principale">
+        <a
+          href="index.html"
+          class="brand"
+          aria-label="EpiTunes, torna alla Home"
+        >
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span class="brand-text" aria-hidden="true"
+            ><span class="brand-e">E</span>pi<span class="brand-t">T</span
+            >unes</span
+          >
+        </a>
 
-<body>
-  <div class="app">
-    <!--Francesca: sidebar fissa-->
-    <aside class="sidebar">
-      <div class="brand d-flex align-items-center gap-2">
-        <div class="brand-mark d-grid rounded fw-bold">E</div>
-        <span class="brand-text fw-bold"><span class="brand-e">E</span>pi<span class="brand-t">T</span>unes</span>
-      </div>
+        <!-- Gabriel: hamburger, su telefono e tablet; apre e chiude il menu con il collapse di Bootstrap -->
+        <button
+          type="button"
+          class="menu-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#sidebar-menu"
+          aria-controls="sidebar-menu"
+          aria-expanded="false"
+        >
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          <span>Menu</span>
+        </button>
 
-      <!-- Gabriel: hamburger, su telefono e tablet; apre e chiude il menu con il collapse di Bootstrap -->
-      <button type="button" class="menu-btn" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
-        aria-controls="sidebar-menu" aria-expanded="false" aria-label="Apri il menu">
-        <i class="fa-solid fa-bars"></i>
-      </button>
+        <!-- Gabriel: menu di telefono e tablet (pagine, playlist, preferiti); da lg è la sidebar sempre visibile -->
+        <div class="sidebar-menu collapse" id="sidebar-menu">
+          <nav class="sidebar-nav" aria-label="Pagine">
+            <a href="index.html" data-page="home">
+              <span class="ico"
+                ><i class="fa-solid fa-house" aria-hidden="true"></i
+              ></span>
+              <span>Home</span>
+            </a>
+            <a href="search.html" data-page="search">
+              <span class="ico"
+                ><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i
+              ></span>
+              <span>Cerca</span>
+            </a>
+            <a href="library.html" data-page="library">
+              <span class="ico"
+                ><i class="fa-solid fa-book-open" aria-hidden="true"></i
+              ></span>
+              <span>La mia libreria</span>
+            </a>
+          </nav>
 
-      <!-- Gabriel: menu di telefono e tablet (Home, Cerca, preferiti); da lg è la sidebar sempre visibile -->
-      <div class="sidebar-menu collapse" id="sidebar-menu">
-        <nav class="sidebar-nav d-flex flex-column gap-1 mb-4">
-          <a href="index.html" data-page="home" class="d-flex align-items-center gap-3 rounded text-decoration-none">
-            <span class="ico"><i class="fa-solid fa-house"></i></span>
-            <span>Home</span>
-          </a>
-          <a href="search.html" data-page="search" class="d-flex align-items-center gap-3 rounded text-decoration-none">
-            <span class="ico"><i class="fa-sharp fa-solid fa-magnifying-glass text-white"></i></span>
-            <span>Cerca</span>
-          </a>
-        </nav>
+          <!-- Gabriel: playlist dell'utente, con il bottone per crearne una nuova -->
+          <section
+            class="sidebar-section"
+            aria-labelledby="sidebar-playlists-title"
+          >
+            <div class="sidebar-section-head">
+              <h2 class="sidebar-section-title" id="sidebar-playlists-title">
+                Le mie playlist
+              </h2>
+              <button type="button" class="btn-mini" id="btn-new-playlist">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuova
+              </button>
+            </div>
+            <ul class="sidebar-list" id="sidebar-playlists"></ul>
+          </section>
 
-        <p class="sidebar-section-title text-uppercase m-0">
-          I tuoi preferiti
-        </p>
-        <ul class="sidebar-list list-unstyled d-flex flex-column gap-1 m-0 p-0" id="sidebar-favs"></ul>
-      </div>
-    </aside>
+          <section class="sidebar-section" aria-labelledby="sidebar-favs-title">
+            <h2 class="sidebar-section-title" id="sidebar-favs-title">
+              I miei preferiti
+            </h2>
+            <ul class="sidebar-list" id="sidebar-favs"></ul>
+          </section>
 
-    <main class="main">
-      <header class="topbar d-flex align-items-center justify-content-between px-3 px-md-4 py-3">
-        <div class="topbar-nav d-flex align-items-center gap-2">
-          <button type="button" class="nav-btn" aria-label="Indietro">
-            ‹
-          </button>
-        </div>
-        <div class="user-pill ms-auto w-auto px-3 rounded-pill text-nowrap">
-          Studente Epicode
-        </div>
-      </header>
-
-      <section class="album-page container-fluid px-3 px-md-4 pb-5">
-        <div
-          class="album-hero d-flex flex-column flex-md-row align-items-start align-items-md-end gap-3 gap-md-4 py-3 py-md-4"
-          id="album-hero"></div>
-        <div class="hero-actions d-flex align-items-center gap-3 py-3" id="album-actions"></div>
-        <div class="tracklist mt-2" id="tracklist"></div>
-      </section>
-    </main>
-
-    <!--Francesca: player fisso nel footer-->
-    <footer class="player align-items-center px-3 py-2">
-      <div class="player-track d-flex align-items-center gap-3">
-        <div class="player-cover rounded overflow-hidden flex-shrink-0">
-          <img id="player-cover-img" class="w-100 h-100 object-fit-cover" alt="" />
-        </div>
-        <div class="player-meta overflow-hidden">
-          <p class="player-title fw-semibold text-truncate m-0" id="player-title">
-            Seleziona un brano
-          </p>
-          <p class="player-artist text-truncate m-0" id="player-artist">—</p>
-        </div>
-      </div>
-
-      <div class="player-center d-flex flex-column align-items-center gap-1">
-        <div class="player-controls d-flex align-items-center gap-3">
-          <button type="button" class="btn-ctrl border-0 bg-transparent" id="btn-shuffle" aria-label="Shuffle">
-            ⇄
-          </button>
-          <button type="button" class="btn-ctrl border-0 bg-transparent" id="btn-prev" aria-label="Precedente">
-            ⏮
-          </button>
-          <button type="button"
-            class="btn-play rounded-circle border-0 d-flex align-items-center justify-content-center p-0"
-            id="btn-toggle" aria-label="Play/Pausa">
-            ▶
-          </button>
-          <button type="button" class="btn-ctrl border-0 bg-transparent" id="btn-next" aria-label="Successivo">
-            ⏭
-          </button>
-          <button type="button" class="btn-ctrl border-0 bg-transparent" id="btn-repeat" aria-label="Ripeti">
-            ↻
-          </button>
-        </div>
-        <div class="player-progress d-flex align-items-center gap-2 w-100">
-          <span id="time-current">0:00</span>
-          <div class="progress-bar flex-grow-1 rounded-pill" id="progress-bar">
-            <div class="progress-fill h-100 rounded-pill" id="progress-fill"></div>
+          <!-- Gabriel: impostazioni e invito, in fondo al menu -->
+          <div class="sidebar-footer">
+            <button type="button" class="sidebar-link" id="btn-settings">
+              <span class="ico"
+                ><i class="fa-solid fa-sliders" aria-hidden="true"></i
+              ></span>
+              <span>Impostazioni</span>
+            </button>
+            <button type="button" class="sidebar-link" id="btn-share">
+              <span class="ico"
+                ><i class="fa-solid fa-share-nodes" aria-hidden="true"></i
+              ></span>
+              <span>Invita un amico</span>
+            </button>
           </div>
-          <span id="time-total">0:00</span>
         </div>
-      </div>
+      </aside>
 
-      <div class="player-right align-items-center justify-content-end gap-2">
-        <span>🔊</span>
-        <div class="volume-bar rounded-pill" id="volume-bar">
-          <div class="volume-fill h-100 rounded-pill" id="volume-fill" style="width: 80%"></div>
+      <main class="main" id="contenuto" tabindex="-1">
+        <!-- Gabriel: topbar uguale in tutte le pagine; la freccia compare solo in Album, Artista e Playlist -->
+        <header class="topbar">
+          <div class="topbar-nav">
+            <button type="button" class="nav-btn" aria-label="Indietro" hidden>
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+              <span>Indietro</span>
+            </button>
+          </div>
+          <div class="user-pill ms-auto">Studente Epicode</div>
+        </header>
+
+        <section class="album-page page">
+          <div class="album-hero" id="album-hero"></div>
+          <div class="hero-actions" id="album-actions"></div>
+          <div class="tracklist" id="tracklist"></div>
+        </section>
+      </main>
+
+      <!--Francesca: player fisso nel footer-->
+      <footer class="player" aria-label="Player musicale">
+        <div class="player-track">
+          <!-- Gabriel: la copertina apre il giradischi -->
+          <button
+            type="button"
+            class="player-cover open-turntable"
+            aria-label="Apri il giradischi"
+            title="Apri il giradischi"
+          >
+            <img id="player-cover-img" alt="" />
+          </button>
+          <div class="player-meta">
+            <p class="player-title" id="player-title">
+              Scegli un brano da ascoltare
+            </p>
+            <a class="player-artist" id="player-artist"
+              >Premi ▶ su una copertina</a
+            >
+          </div>
         </div>
-      </div>
-    </footer>
-  </div>
 
-  <audio id="audio-element"></audio>
+        <div class="player-center">
+          <div class="player-controls">
+            <button
+              type="button"
+              class="btn-ctrl"
+              id="btn-shuffle"
+              aria-label="Ordine casuale"
+              title="Ordine casuale"
+              aria-pressed="false"
+            >
+              <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="btn-ctrl"
+              id="btn-prev"
+              aria-label="Brano precedente"
+              title="Brano precedente"
+            >
+              <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="btn-play"
+              id="btn-toggle"
+              aria-label="Riproduci"
+              title="Riproduci"
+            >
+              <i class="fa-solid fa-play" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="btn-ctrl"
+              id="btn-next"
+              aria-label="Brano successivo"
+              title="Brano successivo"
+            >
+              <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="btn-ctrl"
+              id="btn-repeat"
+              aria-label="Ripeti il brano"
+              title="Ripeti il brano"
+              aria-pressed="false"
+            >
+              <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="player-progress">
+            <span id="time-current">0:00</span>
+            <div
+              class="seek-bar"
+              id="progress-bar"
+              role="slider"
+              tabindex="0"
+              aria-label="Punto del brano"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div class="seek-fill" id="progress-fill"></div>
+            </div>
+            <span id="time-total">0:00</span>
+          </div>
+        </div>
 
-  <!-- Francesca: script BOOTSTRAP/ -->
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-    integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-    crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"
-    integrity="sha384-89aa4glufciPv46aKltztWQEmk+Tu9W2RhzXr6VcnUUEub7F8+06RcL2RYLCOHUq"
-    crossorigin="anonymous"></script>
-  <!-- Francesca: percorsi JS aggiornati alla cartella assets/ -->
-  <script src="assets/js/common.js"></script>
-  <script src="assets/js/album.js"></script>
-</body>
+        <div class="player-right">
+          <button
+            type="button"
+            class="btn-turntable open-turntable"
+            title="Apri il giradischi"
+          >
+            <i class="fa-solid fa-record-vinyl" aria-hidden="true"></i>
+            <span>Giradischi</span>
+          </button>
+          <i class="fa-solid fa-volume-high volume-icon" aria-hidden="true"></i>
+          <div
+            class="volume-bar"
+            id="volume-bar"
+            role="slider"
+            tabindex="0"
+            aria-label="Volume"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="volume-fill" id="volume-fill"></div>
+          </div>
+        </div>
+      </footer>
+    </div>
 
+    <audio id="audio-element"></audio>
+
+    <!-- script bootstrap -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"
+      integrity="sha384-89aa4glufciPv46aKltztWQEmk+Tu9W2RhzXr6VcnUUEub7F8+06RcL2RYLCOHUq"
+      crossorigin="anonymous"
+    ></script>
+
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/album.js"></script>
+  </body>
 </html>
