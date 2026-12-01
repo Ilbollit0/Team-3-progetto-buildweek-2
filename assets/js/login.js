@@ -28,6 +28,23 @@ document.querySelectorAll("#auth-tabs button").forEach((tabBtn) => {
   tabBtn.addEventListener("shown.bs.tab", hideAlert);
 });
 
+// Gabriel: l'occhio mostra e nasconde la password, per controllare cosa si è scritto
+document.querySelectorAll(".show-password").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = document.querySelector(`#${button.dataset.target}`);
+    const isHidden = input.type === "password";
+    input.type = isHidden ? "text" : "password";
+    button.replaceChildren(icon(isHidden ? "eye-slash" : "eye"));
+    button.setAttribute(
+      "aria-label",
+      isHidden ? "Nascondi la password" : "Mostra la password",
+    );
+  });
+});
+
+// Gabriel: email scritta in modo plausibile (qualcosa@qualcosa.qualcosa)
+const isEmail = (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+
 //Francesca: REGISTRAZIONE — salva nome, cognome, email e password in localStorage
 registerForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -43,14 +60,31 @@ registerForm.addEventListener("submit", (event) => {
     return;
   }
 
+  // Gabriel: un messaggio per ogni errore, che dice come correggerlo
+  const repeat = document.querySelector("#reg-password-repeat").value;
+  if (!isEmail(email)) {
+    showAlert(
+      "L'email non sembra giusta: controlla che ci siano la @ e il punto (es. nome@esempio.it).",
+    );
+    return;
+  }
+  if (password.length < 6) {
+    showAlert("La password è troppo corta: servono almeno 6 caratteri.");
+    return;
+  }
+  if (password !== repeat) {
+    showAlert("Le due password non sono uguali: riscrivile con attenzione.");
+    return;
+  }
+
   const users = readList(STORAGE_KEY_USERS);
 
   //Francesca: controlla se l'email è già presente tra gli utenti registrati
-  const emailExists = users.some(
-    (item) => item.email?.toLowerCase() === email,
-  );
+  const emailExists = users.some((item) => item.email?.toLowerCase() === email);
   if (emailExists) {
-    showAlert("Questa email è già registrata. Vai su Accedi per entrare.");
+    showAlert(
+      "Questa email ha già un account. Premi «Ho già un account» per entrare.",
+    );
     return;
   }
 
@@ -68,6 +102,8 @@ registerForm.addEventListener("submit", (event) => {
 
   //Francesca: effettua subito l'accesso con il nuovo account e apre la Home
   sessionStorage.setItem(STORAGE_KEY_CURRENT_USER, newUser.id);
+  // Gabriel: la Home, vedendo questo segno, chiede subito cosa piace ascoltare
+  sessionStorage.setItem("epitunes_new_user", "1");
   window.location.replace("index.html");
 });
 
@@ -76,8 +112,17 @@ loginForm.addEventListener("submit", (event) => {
   event.preventDefault();
   hideAlert();
 
-  const email = document.querySelector("#login-email").value.trim().toLowerCase();
+  const email = document
+    .querySelector("#login-email")
+    .value.trim()
+    .toLowerCase();
   const password = document.querySelector("#login-password").value;
+
+  // Gabriel: campi vuoti, prima di cercare l'utente
+  if (!email || !password) {
+    showAlert("Scrivi email e password per entrare.");
+    return;
+  }
 
   const users = readList(STORAGE_KEY_USERS);
 
@@ -86,13 +131,17 @@ loginForm.addEventListener("submit", (event) => {
 
   //Francesca: se non esiste nessun utente con quell'email, mostra errore e blocca l'accesso
   if (!foundUser) {
-    showAlert("Utente non registrato. Crea un account nella scheda Registrati.");
+    showAlert(
+      "Non troviamo questa email. Se è la prima volta, premi «Sono nuovo» per creare l'account.",
+    );
     return;
   }
 
   //Francesca: se l'email esiste ma la password è sbagliata, mostra errore
   if (foundUser.password !== password) {
-    showAlert("Password non valida. Riprova.");
+    showAlert(
+      "La password non è giusta. Riprova: puoi premere l'occhio per vedere cosa hai scritto.",
+    );
     return;
   }
 

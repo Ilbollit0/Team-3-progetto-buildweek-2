@@ -1,185 +1,249 @@
 <!doctype html>
-<html lang="it" data-bs-theme="dark">
+<html lang="it">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EpiTunes — Accedi o Registrati</title>
+    <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml" />
+    <!-- Gabriel: tema e accessibilità applicati subito, prima che la pagina si disegni -->
+    <script src="assets/js/theme.js"></script>
     <!--Francesca: link Bootstrap 5 CSS-->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-      rel="stylesheet"/>
+      rel="stylesheet"
+    />
     <!--Francesca: link icone Font Awesome-->
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
       integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
       crossorigin="anonymous"
-      referrerpolicy="no-referrer"/>
+      referrerpolicy="no-referrer"
+    />
     <!--Francesca: CSS personalizzato-->
     <link rel="stylesheet" href="assets/css/app.css" />
   </head>
 
-  <body class="bg-black text-white overflow-auto">
-    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
-      <div class="card bg-dark border-secondary-subtle rounded-4 shadow-lg p-4 p-md-5 w-100" style="max-width: 520px">
-        <div class="card-body p-0">
-          <!--Francesca: logo EpiTunes-->
-          <div class="brand auth-brand d-flex justify-content-center align-items-center gap-2 mb-4">
-            <div class="brand-mark fw-bold">E</div>
-            <span class="brand-text fw-bold">
-              <span class="brand-e">E</span>pi<span class="brand-t">T</span>unes
-            </span>
+  <body class="auth-page">
+    <main class="auth-layout">
+      <!-- Gabriel: a sinistra, su schermi larghi, cosa si può fare con EpiTunes -->
+      <section class="auth-intro" aria-labelledby="auth-intro-title">
+        <h1 id="auth-intro-title">La tua musica, facile.</h1>
+        <ul class="auth-features">
+          <li>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            Cerca qualsiasi canzone o cantante
+          </li>
+          <li>
+            <i class="fa-solid fa-play" aria-hidden="true"></i> Ascolta
+            un'anteprima con un tocco
+          </li>
+          <li>
+            <i class="fa-solid fa-heart" aria-hidden="true"></i> Salva i
+            preferiti e crea le tue playlist
+          </li>
+        </ul>
+      </section>
+
+      <div class="auth-card">
+        <!--Francesca: logo EpiTunes-->
+        <div class="brand auth-brand">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span class="brand-text"
+            ><span class="brand-e">E</span>pi<span class="brand-t">T</span
+            >unes</span
+          >
+        </div>
+
+        <!--Francesca: pulsanti Bootstrap per passare tra Accedi e Registrati-->
+        <ul
+          class="nav nav-pills nav-fill auth-tabs"
+          id="auth-tabs"
+          role="tablist"
+        >
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active"
+              id="tab-login-btn"
+              data-bs-toggle="pill"
+              data-bs-target="#pane-login"
+              type="button"
+              role="tab"
+              aria-controls="pane-login"
+              aria-selected="true"
+            >
+              Ho già un account
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="tab-register-btn"
+              data-bs-toggle="pill"
+              data-bs-target="#pane-register"
+              type="button"
+              role="tab"
+              aria-controls="pane-register"
+              aria-selected="false"
+            >
+              Sono nuovo
+            </button>
+          </li>
+        </ul>
+
+        <!--Francesca: riquadro messaggio di errore o conferma-->
+        <div id="auth-alert" class="auth-alert d-none" role="alert"></div>
+
+        <div class="tab-content">
+          <!--Francesca: SEZIONE ACCEDI-->
+          <div
+            class="tab-pane fade show active"
+            id="pane-login"
+            role="tabpanel"
+            aria-labelledby="tab-login-btn"
+          >
+            <form id="login-form" class="auth-form" novalidate>
+              <div class="auth-field">
+                <label for="login-email">Email</label>
+                <div class="auth-input">
+                  <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                  <input
+                    type="email"
+                    id="login-email"
+                    placeholder="nome@esempio.it"
+                    autocomplete="email"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="auth-field">
+                <label for="login-password">Password</label>
+                <div class="auth-input">
+                  <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                  <input
+                    type="password"
+                    id="login-password"
+                    placeholder="La tua password"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <!-- Gabriel: mostra la password mentre la si scrive -->
+                  <button
+                    type="button"
+                    class="show-password"
+                    data-target="login-password"
+                    aria-label="Mostra la password"
+                  >
+                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-epi btn-epi-lg w-100">
+                Entra
+              </button>
+            </form>
           </div>
 
-          <!--Francesca: pulsanti Bootstrap per passare tra Accedi e Registrati-->
-          <ul class="nav nav-pills nav-fill bg-black p-1 rounded-pill mb-5" id="auth-tabs" role="tablist">
-            <li class="nav-item" role="presentation">
-              <button class="nav-link active rounded-pill fw-semibold" id="tab-login-btn" data-bs-toggle="pill" data-bs-target="#pane-login" type="button" role="tab" aria-controls="pane-login" aria-selected="true">
-                Accedi
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link rounded-pill fw-semibold" id="tab-register-btn" data-bs-toggle="pill" data-bs-target="#pane-register" type="button" role="tab" aria-controls="pane-register" aria-selected="false">
-                Registrati
-              </button>
-            </li>
-          </ul>
-
-          <!--Francesca: riquadro messaggio di errore o conferma-->
-          <div id="auth-alert" class="alert alert-danger py-2 px-3 small d-none" role="alert">
-          </div>
-
-          <div class="tab-content">
-            <!--Francesca: SEZIONE ACCEDI-->
-            <div
-              class="tab-pane fade show active"
-              id="pane-login"
-              role="tabpanel"
-              aria-labelledby="tab-login-btn">
-              <form id="login-form" class="d-flex flex-column gap-4">
-                <div>
-                  <label
-                    for="login-email"
-                    class="form-label text-secondary small fw-semibold">
-                    Email
-                  </label>
-                  <div class="input-group">
-                    <span
-                      class="input-group-text bg-black border-secondary text-secondary">
-                      <i class="fa-solid fa-envelope"></i>
-                    </span>
-                    <input
-                      type="email"
-                      id="login-email"
-                      class="form-control bg-black text-white border-secondary py-2"
-                      placeholder="nome@esempio.it"
-                      required/>
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    for="login-password"
-                    class="form-label text-secondary small fw-semibold">
-                    Password
-                  </label>
-                  <div class="input-group">
-                    <span
-                      class="input-group-text bg-black border-secondary text-secondary">
-                      <i class="fa-solid fa-lock"></i>
-                    </span>
-                    <input
-                      type="password"
-                      id="login-password"
-                      class="form-control bg-black text-white border-secondary py-2"
-                      placeholder="Inserisci la tua password"
-                      required/>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  class="btn btn-epitunes text-dark
-                   fw-bold rounded-pill py-2 mt-2 w-100">
-                  Accedi
-                </button>
-              </form>
-            </div>
-
-            <!--Francesca: SEZIONE REGISTRATI-->
-            <div
-              class="tab-pane fade"
-              id="pane-register"
-              role="tabpanel"
-              aria-labelledby="tab-register-btn">
-              <form id="register-form" class="d-flex flex-column gap-4">
-                <div class="row g-2">
-                  <div class="col-6">
-                    <label
-                      for="reg-first-name"
-                      class="form-label text-secondary small fw-semibold">
-                      Nome
-                    </label>
+          <!--Francesca: SEZIONE REGISTRATI-->
+          <div
+            class="tab-pane fade"
+            id="pane-register"
+            role="tabpanel"
+            aria-labelledby="tab-register-btn"
+          >
+            <form id="register-form" class="auth-form" novalidate>
+              <div class="auth-row">
+                <div class="auth-field">
+                  <label for="reg-first-name">Nome</label>
+                  <div class="auth-input">
                     <input
                       type="text"
                       id="reg-first-name"
-                      class="form-control bg-black text-white border-secondary py-2"
                       placeholder="es. Mario"
-                      required/>
+                      autocomplete="given-name"
+                      required
+                    />
                   </div>
-                  <div class="col-6">
-                    <label
-                      for="reg-last-name"
-                      class="form-label text-secondary small fw-semibold">
-                      Cognome
-                    </label>
+                </div>
+                <div class="auth-field">
+                  <label for="reg-last-name">Cognome</label>
+                  <div class="auth-input">
                     <input
                       type="text"
                       id="reg-last-name"
-                      class="form-control bg-black text-white border-secondary py-2"
                       placeholder="es. Verdi"
-                      required/>
+                      autocomplete="family-name"
+                      required
+                    />
                   </div>
                 </div>
+              </div>
 
-                <div>
-                  <label
-                    for="reg-email"
-                    class="form-label text-secondary small fw-semibold">
-                    Email
-                  </label>
-                  <div class="input-group">
-                    <span
-                      class="input-group-text bg-black border-secondary text-secondary">
-                      <i class="fa-solid fa-envelope"></i>
-                    </span>
-                    <input
-                      type="email"
-                      id="reg-email"
-                      class="form-control bg-black text-white border-secondary py-2"
-                      placeholder="nome@esempio.it"
-                      required/>
-                  </div>
+              <div class="auth-field">
+                <label for="reg-email">Email</label>
+                <div class="auth-input">
+                  <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                  <input
+                    type="email"
+                    id="reg-email"
+                    placeholder="nome@esempio.it"
+                    autocomplete="email"
+                    required
+                  />
                 </div>
+              </div>
 
-                <div>
-                  <label
-                    for="reg-password" class="form-label text-secondary small fw-semibold">
-                    Password
-                  </label>
-                  <div class="input-group">
-                    <span class="input-group-text bg-black border-secondary text-secondary">
-                      <i class="fa-solid fa-lock"></i>
-                    </span>
-                    <input type="password" id="reg-password" class="form-control bg-black text-white border-secondary py-2" placeholder="Crea una password (min. 6 caratteri)" minlength="6" required/>
-                  </div>
+              <div class="auth-field">
+                <label for="reg-password">Password</label>
+                <div class="auth-input">
+                  <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                  <input
+                    type="password"
+                    id="reg-password"
+                    placeholder="Almeno 6 caratteri"
+                    minlength="6"
+                    autocomplete="new-password"
+                    required
+                    aria-describedby="reg-password-help"
+                  />
+                  <button
+                    type="button"
+                    class="show-password"
+                    data-target="reg-password"
+                    aria-label="Mostra la password"
+                  >
+                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                  </button>
                 </div>
+                <p class="auth-help" id="reg-password-help">
+                  Usa almeno 6 caratteri.
+                </p>
+              </div>
 
-                <button type="submit" class="btn btn-epitunes text-dark fw-bold rounded-pill py-2 mt-2 w-100">
-                  Crea account
-                </button>
-              </form>
-            </div>
+              <!-- Gabriel: la password si scrive due volte, così un errore di battitura non blocca l'accesso -->
+              <div class="auth-field">
+                <label for="reg-password-repeat">Ripeti la password</label>
+                <div class="auth-input">
+                  <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                  <input
+                    type="password"
+                    id="reg-password-repeat"
+                    placeholder="La stessa di sopra"
+                    autocomplete="new-password"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-epi btn-epi-lg w-100">
+                Crea il mio account
+              </button>
+              <p class="auth-help text-center">
+                È una prova: i dati restano solo su questo computer.
+              </p>
+            </form>
           </div>
         </div>
       </div>
@@ -189,13 +253,13 @@
     <script
       src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
       integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-      crossorigin="anonymous">
-    </script>
+      crossorigin="anonymous"
+    ></script>
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"
       integrity="sha384-89aa4glufciPv46aKltztWQEmk+Tu9W2RhzXr6VcnUUEub7F8+06RcL2RYLCOHUq"
-      crossorigin="anonymous">
-    </script>
+      crossorigin="anonymous"
+    ></script>
 
     <!--Francesca: script common e login-->
     <script src="assets/js/common.js"></script>

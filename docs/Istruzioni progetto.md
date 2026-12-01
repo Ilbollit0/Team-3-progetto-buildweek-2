@@ -62,11 +62,11 @@ Layout a tre zone ispirato a Spotify:
 
 #### Comportamento per device
 
-| Device | Sidebar e layout |
-| --- | --- |
-| Mobile (partenza) | Sidebar assente; layout semplificato, centrato sulle card di contenuto |
-| Tablet (`md`) | Sidebar con sole icone, senza testi |
-| Desktop (`lg`) | Sidebar completa, icone e testi; layout più ricco, disposizione delle card a scelta del gruppo |
+| Device            | Sidebar e layout                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| Mobile (partenza) | Sidebar assente; layout semplificato, centrato sulle card di contenuto                         |
+| Tablet (`md`)     | Sidebar con sole icone, senza testi                                                            |
+| Desktop (`lg`)    | Sidebar completa, icone e testi; layout più ricco, disposizione delle card a scelta del gruppo |
 
 ### 2.2 Pagine e navigazione
 

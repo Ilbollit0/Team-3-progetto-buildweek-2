@@ -1,4 +1,3 @@
-
 /* ============================================================
    home.js — costruzione della Home
    ============================================================
@@ -28,232 +27,44 @@ const preferitiAlbum = document.querySelector("#preferiti-album");
 const preferitiArtisti = document.querySelector("#preferiti-artisti");
 
 const recenti = document.querySelector("#recenti");
-const rock = document.querySelector("#rock");
-const pop = document.querySelector("#pop");
-const italianPop = document.querySelector("#italianPop");
+// Gabriel: contenitore delle righe dei suggerimenti, create in base ai gusti e agli ascolti
+const suggerimenti = document.querySelector("#suggerimenti");
 
 const rowTracks = new Map();
 
-//griglia dove vanno le card
-const renderRow = (container, tracks) => {
+// Gabriel: griglia di Bootstrap con le card, al posto di quella vecchia; la sezione vuota si nasconde
+const renderGrid = (container, cards) => {
   //toglie se ce gia
   container.querySelector(".row")?.remove();
-  //le card
   const grid = document.createElement("div");
   grid.classList.add("row", "g-3");
-  tracks.forEach((track) => grid.appendChild(creaCard(track)));
-
+  grid.append(...cards);
   container.appendChild(grid);
-  container.hidden = tracks.length === 0;
+  container.hidden = cards.length === 0;
+};
+
+//griglia dove vanno le card
+const renderRow = (container, tracks) => {
+  renderGrid(container, tracks.map(creaCard));
   rowTracks.set(container, tracks);
   player.syncPlayButtons();
 };
 
-/*-----------------------------*/
-
-//VECCHIA CREA CARD
-// function creaCard(song) {
-//   // creo div per card
-//   const col = document.createElement('div');
-//   col.classList.add('col-6', 'col-md-4', 'col-lg-3');
-
-//   //creo card
-//   const card = document.createElement('div');
-//   card.classList.add('card', 'h-100');
-//   card.dataset.trackId = song.id;
-
-//   //creo immagine card
-//   const img = document.createElement('img');
-//   img.src = bigArt(song.cover);
-//   img.classList.add('card-img-top');
-
-//   //creo scritte sotto card
-//   const body = document.createElement('div');
-//   body.classList.add('card-body');
-
-//   //creo nome artista
-//   const artistName = document.createElement('p');
-//   artistName.classList.add('fw-bold', 'mb-2', 'text-white' );
-//   artistName.textContent = song.artist;
-
-//   //creo nome song
-//   const title = document.createElement('p');
-//   title.classList.add("mb-2" , 'text-white-50');
-//   title.textContent = song.title;
-
-//   //appendo.
-//   body.appendChild(artistName);
-//   body.appendChild(title);
-//   card.appendChild(img);
-//   card.appendChild(body);
-//   card.appendChild(createFavButton(song, 'card-fav'));
-//   col.appendChild(card);
-
-//   return col;
-// }
-
 //NUOVA CREA CARD GIA ESTENTE IN COMMON.JS
-const creaCard = (track) => {
+// Gabriel: ogni card (brano, album, artista) dentro una colonna della griglia di Bootstrap
+const creaCol = (card) => {
   const col = document.createElement("div");
   col.classList.add("col-6", "col-md-4", "col-lg-3");
-
-  const card = createTrackCard(track);
   col.appendChild(card);
-  // nel caso servisse mettewre altezza a card
   return col;
 };
+const creaCard = (track) => creaCol(createTrackCard(track));
 
 // [ALESSANDRO] Crea le card degli album preferiti
-function creaCardAlbum(album) {
-  const col = document.createElement("div");
-  col.classList.add("col-6", "col-md-4", "col-lg-3");
-
-  const card = document.createElement("div");
-  card.classList.add("card", "h-100");
-
-  const img = document.createElement("img");
-  img.src = bigArt(album.cover);
-  img.alt = album.title;
-  img.classList.add("card-img-top");
-
-  const titolo = document.createElement("p");
-  titolo.textContent = album.title;
-
-  card.append(img, titolo);
-
-  // [ALESSANDRO] Cuore rosso per gli album preferiti
-  const cuore = document.createElement("button");
-  cuore.type = "button";
-  cuore.className = "card-fav btn-fav is-fav";
-  cuore.textContent = "♥";
-
-  cuore.addEventListener("click", (event) => {
-    event.stopPropagation();
-
-    const albumSalvati = readList(
-      userKey("epitunes_favourite_albums")
-    );
-
-    const aggiornati = albumSalvati.filter(
-      (item) => String(item.id) !== String(album.id)
-    );
-
-    localStorage.setItem(
-      userKey("epitunes_favourite_albums"),
-      JSON.stringify(aggiornati)
-    );
-
-    renderPreferiti();
-    renderAllSidebarFavs();
-  });
-
-  card.appendChild(cuore);
-  col.appendChild(card);
-
-  card.addEventListener("click", () => {
-    window.location.href = "album.html?id=" + album.id;
-  });
-
-  return col;
-}
+const creaCardAlbum = (album) => creaCol(createAlbumCard(album));
 
 // [ALESSANDRO] Crea le card degli artisti preferiti
-
- // [ALESSANDRO] Crea le card degli artisti preferiti
-function creaCardArtista(artista) {
-  const col = document.createElement("div");
-  col.classList.add("col-6", "col-md-4", "col-lg-3");
-
-  const card = document.createElement("div");
-  card.classList.add("card", "h-100");
-
-  // [ALESSANDRO] Contenitore dell'immagine dell'artista
-  const imageWrap = document.createElement("div");
-  imageWrap.classList.add("card-image-wrap", "round");
-
-  const img = document.createElement("img");
-  img.alt = artista.name;
-  img.loading = "lazy";
-
-  // [ALESSANDRO] Cerca la foto dell'artista
-  fetchJSON(
-    `${AUDIODB_BASE}/search.php?s=${encodeURIComponent(artista.name)}`
-  ).then(async (data) => {
-    let foto = data.artists?.[0]?.strArtistThumb;
-
-    // Se manca la foto, cerca la copertina di un album
-    if (!foto) {
-      const albumData = await fetchJSON(
-        `${API_BASE}/lookup?id=${artista.id}&entity=album&limit=1`
-      );
-
-      const album = albumData.results?.find(
-        (item) => item.wrapperType === "collection"
-      );
-
-      if (album) {
-        foto = bigArt(album.artworkUrl100);
-      }
-    }
-
-    if (foto) {
-      img.src = foto;
-    }
-  });
-
-  imageWrap.appendChild(img);
-
-  const titolo = document.createElement("p");
-  titolo.classList.add("card-title");
-  titolo.textContent = artista.name;
-
-  card.appendChild(imageWrap);
-  card.appendChild(titolo);
-
-  // [ALESSANDRO] Cuore rosso per gli artisti preferiti
-  const cuore = document.createElement("button");
-  cuore.type = "button";
-  cuore.className = "card-fav btn-fav is-fav";
-  cuore.textContent = "♥";
-  cuore.setAttribute("aria-label", "Togli artista dai preferiti");
-
-  cuore.addEventListener("click", (event) => {
-    event.stopPropagation();
-
-    const artistiSalvati = readList(
-      userKey("epitunes_favourite_artists")
-    );
-
-    const aggiornati = artistiSalvati.filter(
-      (item) => String(item.id) !== String(artista.id)
-    );
-
-    localStorage.setItem(
-      userKey("epitunes_favourite_artists"),
-      JSON.stringify(aggiornati)
-    );
-
-    renderPreferiti();
-    renderAllSidebarFavs();
-  });
-
-  card.appendChild(cuore);
-  col.appendChild(card);
-
-  card.addEventListener("click", () => {
-    window.location.href = "artist.html?id=" + artista.id;
-  });
-
-  return col;
-}
-
-
-// una ricerca per riga, con il contenitore che la mostra
-const SUGGESTIONS = [
-  { term: "rock", selector: "#rock" },
-  { term: "pop", selector: "#pop" },
-  { term: "italian pop", selector: "#italianPop" },
-];
+const creaCardArtista = (artista) => creaCol(createArtistCard(artista));
 
 const loadSong = async (ricerca) => {
   const data = await fetchJSON(
@@ -265,106 +76,231 @@ const loadSong = async (ricerca) => {
 // [ALESSANDRO] Mostra brani, album e artisti preferiti
 const renderPreferiti = () => {
   const brani = getFavourites();
+  const album = getFavAlbums();
+  const artisti = getFavArtists();
 
-  const album = readList(
-    userKey("epitunes_favourite_albums")
-  );
-
-  const artisti = readList(
-    userKey("epitunes_favourite_artists")
-  );
-
-  // Mostra i brani preferiti
+  // Mostra i brani, gli album e gli artisti preferiti
   renderRow(preferitiBrani, brani);
-
-  // Mostra gli album preferiti
-  const gridAlbum = document.createElement("div");
-  gridAlbum.classList.add("row", "g-3");
-
-  album.forEach((item) => {
-    gridAlbum.appendChild(creaCardAlbum(item));
-  });
-
-  preferitiAlbum.querySelector(".row")?.remove();
-  preferitiAlbum.appendChild(gridAlbum);
-  preferitiAlbum.hidden = album.length === 0;
-
-  // Mostra gli artisti preferiti
-  const gridArtisti = document.createElement("div");
-  gridArtisti.classList.add("row", "g-3");
-
-  artisti.forEach((item) => {
-    gridArtisti.appendChild(creaCardArtista(item));
-  });
-
-  preferitiArtisti.querySelector(".row")?.remove();
-  preferitiArtisti.appendChild(gridArtisti);
-  preferitiArtisti.hidden = artisti.length === 0;
+  renderGrid(preferitiAlbum, album.map(creaCardAlbum));
+  renderGrid(preferitiArtisti, artisti.map(creaCardArtista));
 
   // [ALESSANDRO] Nasconde i preferiti se tutte le liste sono vuote
   preferiti.hidden =
-    brani.length === 0 &&
-    album.length === 0 &&
-    artisti.length === 0;
+    brani.length === 0 && album.length === 0 && artisti.length === 0;
 };
 
+// Gabriel: saluto con il nome e l'ora del giorno
+const renderGreeting = () => {
+  const user = getCurrentUser();
+  const hour = new Date().getHours();
+  let saluto = "Buonasera";
+  if (hour < 13) saluto = "Buongiorno";
+  else if (hour < 18) saluto = "Buon pomeriggio";
+  const firstName = user?.firstName || user?.name?.split(" ")[0] || "";
+  document.querySelector("#greeting").textContent = firstName
+    ? `${saluto}, ${firstName}!`
+    : `${saluto}!`;
+};
+
+// Gabriel: i generi dei suggerimenti, al più 3: prima quelli più ascoltati, poi quelli scelti
+// nei gusti, poi pop, rock e musica italiana. Ognuno ha il titolo della sua riga
+const pickGenres = () => {
+  const counts = new Map();
+  getHistory().forEach((track) => {
+    if (track.genre)
+      counts.set(track.genre, (counts.get(track.genre) ?? 0) + 1);
+  });
+  const fromHistory = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([genre]) => ({ term: genre, title: `Perché ascolti ${genre}` }));
+
+  const tastes = getTastes();
+  const fromTastes = TASTE_GENRES.filter((genre) =>
+    tastes.genres.includes(genre.label),
+  ).map((genre) => ({ term: genre.term, title: `${genre.label} per te` }));
+
+  const defaults = [
+    { term: "pop", title: "Suggerimenti pop" },
+    { term: "rock", title: "Suggerimenti rock" },
+    { term: "musica italiana", title: "Musica italiana" },
+  ];
+
+  const unique = new Map();
+  [...fromHistory, ...fromTastes, ...defaults].forEach((genre) => {
+    const key = genre.term.toLowerCase();
+    if (!unique.has(key)) unique.set(key, genre);
+  });
+  return [...unique.values()].slice(0, 3);
+};
+
+// Gabriel: una riga di suggerimenti per genere, senza i brani già ascoltati
+const loadSuggestions = async () => {
+  const genres = pickGenres();
+  const results = await Promise.all(
+    genres.map((genre) => loadSong(genre.term)),
+  );
+  const played = new Set(getHistory().map((track) => track.id));
+
+  // via le righe vecchie (dopo un cambio dei gusti)
+  [...rowTracks.keys()].forEach((container) => {
+    if (suggerimenti.contains(container)) rowTracks.delete(container);
+  });
+  suggerimenti.replaceChildren();
+
+  genres.forEach((genre, i) => {
+    const section = buildElement("section", "home-row");
+    section.append(buildElement("h2", "", genre.title));
+    suggerimenti.appendChild(section);
+    renderRow(
+      section,
+      results[i].filter((track) => !played.has(track.id)),
+    );
+  });
+
+  loadAlbumSuggestions(genres[0]);
+  loadHero(results.flat());
+};
+
+// Gabriel: album del primo genere, con il cuore per salvarli
+const loadAlbumSuggestions = async (genre) => {
+  const section = document.querySelector("#album-suggeriti");
+  const grid = document.querySelector("#grid-album-suggeriti");
+  if (!genre) return;
+  const data = await fetchJSON(
+    `${API_BASE}/search?term=${encodeURIComponent(genre.term)}&media=music&entity=album&limit=8`,
+  );
+  grid.replaceChildren(
+    ...data.results.map((raw) => createAlbumCard(new Album(raw))),
+  );
+  section.hidden = data.results.length === 0;
+};
+
+// Gabriel: artisti per l'hero: quelli scelti nei gusti oppure quelli dei suggerimenti non ancora ascoltati
+const pickHeroArtists = async (tracks) => {
+  const tastes = getTastes();
+  if (tastes.artists.length > 0) {
+    const found = await Promise.all(
+      tastes.artists.slice(0, 6).map(async (name) => {
+        const data = await fetchJSON(
+          `${API_BASE}/search?term=${encodeURIComponent(name)}&entity=musicArtist&limit=1`,
+        );
+        return data.results[0] ? new Artist(data.results[0]) : null;
+      }),
+    );
+    const artists = found.filter(Boolean);
+    if (artists.length > 0) return artists;
+  }
+
+  const listened = new Set(getHistory().map((track) => track.artistId));
+  const unique = new Map();
+  tracks.forEach((track) => {
+    if (!unique.has(track.artistId)) {
+      unique.set(track.artistId, {
+        id: track.artistId,
+        name: track.artist,
+        genre: track.genre,
+      });
+    }
+  });
+  const all = [...unique.values()];
+  const fresh = all.filter((artist) => !listened.has(artist.id));
+  return (fresh.length >= 3 ? fresh : all).slice(0, 6);
+};
+
+// Gabriel: hero con la foto dell'artista, "Ascolta" e "Vai all'artista"; sotto gli altri artisti
+let heroSongs = [];
+let heroRequest = 0;
+
+const loadHero = async (tracks) => {
+  const request = ++heroRequest;
+  const artists = await pickHeroArtists(tracks);
+  if (request !== heroRequest || artists.length === 0) return;
+
+  const infos = await Promise.all(
+    artists.map((artist) => fetchArtistInfo(artist.name)),
+  );
+  if (request !== heroRequest) return;
+  const withPhotos = artists
+    .map((artist, i) => ({ ...artist, photo: infos[i]?.strArtistThumb ?? "" }))
+    .sort((a, b) => Boolean(b.photo) - Boolean(a.photo));
+
+  const track = document.querySelector("#hero-artists");
+  const cards = withPhotos.map((artist) => {
+    const button = buildButton("hero-artist");
+    button.dataset.artistId = artist.id;
+    const img = document.createElement("img");
+    img.alt = "";
+    if (artist.photo) img.src = artist.photo;
+    button.append(img, buildElement("span", "", artist.name));
+    button.addEventListener("click", () => showHeroArtist(artist));
+    return button;
+  });
+  track.replaceChildren(...cards);
+
+  await showHeroArtist(withPhotos[0]);
+  document.querySelector("#home-hero").hidden = false;
+};
+
+const showHeroArtist = async (artist) => {
+  const request = heroRequest;
+  document.querySelector("#home-hero-bg").style.backgroundImage = artist.photo
+    ? `url("${artist.photo}")`
+    : "";
+  document.querySelector("#hero-name").textContent = artist.name;
+  document.querySelector("#hero-sub").textContent = artist.genre || "Musica";
+  document.querySelector("#hero-open").href =
+    `artist.html?id=${encodeURIComponent(artist.id)}`;
+  document.querySelectorAll(".hero-artist").forEach((button) => {
+    const active = button.dataset.artistId === String(artist.id);
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  const playButton = document.querySelector("#hero-play");
+  playButton.disabled = true;
+  const data = await fetchJSON(
+    `${API_BASE}/lookup?id=${encodeURIComponent(artist.id)}&entity=song&limit=20`,
+  );
+  if (request !== heroRequest) return;
+  heroSongs = data.results
+    .filter((item) => item.wrapperType === "track" && item.previewUrl)
+    .map((raw) => new Track(raw));
+  playButton.disabled = heroSongs.length === 0;
+};
+
+document.querySelector("#hero-play").addEventListener("click", () => {
+  if (heroSongs.length === 0) return;
+  player.play(heroSongs[0], heroSongs);
+  renderRow(recenti, getHistory());
+});
+
 const loadHome = async () => {
+  renderGreeting();
+  // Gabriel: i primi passi si vedono finché non si è ascoltato niente
+  document.querySelector("#tips").hidden = getHistory().length > 0;
   renderRow(recenti, getHistory());
   renderPreferiti();
-
-  const results = await Promise.all(SUGGESTIONS.map((s) => loadSong(s.term)));
-
-  SUGGESTIONS.forEach((s, i) => {
-    renderRow(document.querySelector(s.selector), results[i]);
-  });
+  await loadSuggestions();
 };
 
 loadHome();
 
-//creo eventi al click
-home.addEventListener("click", (e) => {
-  //card cliccata
-  const card = e.target.closest("[data-track-id]");
-  if (!card) return;
+// Gabriel: appena registrato, si chiede cosa piace ascoltare; cambiati i gusti, la Home si ridisegna
+if (sessionStorage.getItem("epitunes_new_user")) {
+  sessionStorage.removeItem("epitunes_new_user");
+  openTastes(true);
+}
+document.addEventListener("tastes:changed", loadSuggestions);
+// [ALESSANDRO] Un cuore, da qualunque riga, aggiorna tutti i preferiti
+document.addEventListener("favourites:changed", renderPreferiti);
 
-  //dov'é la card
-  const container = card.closest(".row")?.parentElement;
-  const tracks = rowTracks.get(container);
-
-  if (!tracks) return;
-
-  const track = tracks.find(
-    (item) => String(item.id) === card.dataset.trackId
-  );
-
-  if (!track) return;
-
-  // click sul centro
-  const cntButton = e.target.closest(".btn-fav");
-
-  if (cntButton) {
-    toggleFavourite(track);
-
-    // [ALESSANDRO] Aggiorna tutti i preferiti
-    renderPreferiti();
-
-    rowTracks.forEach((rowList, container) => {
-      if (container !== preferitiBrani) {
-        renderRow(container, rowList);
-      }
-    });
-
-    return;
-  }
-
-  if (player.currentTrack?.id === track.id) {
-    player.togglePlay();
-  } else {
-    // Unisce tutti i brani caricati nelle varie sezioni della Home (senza doppioni)
-    const allHomeTracks = Array.from(rowTracks.values())
-      .flat()
-      .filter((t, index, self) => index === self.findIndex((x) => x.id === t.id));
-    player.play(track, allHomeTracks);
-    renderRow(recenti, getHistory());
-  }
-});
+//creo eventi al click: la coda sono tutti i brani caricati nelle varie sezioni della Home (senza doppioni)
+onTrackClick(
+  home,
+  () => [
+    ...new Map(
+      [...rowTracks.values()].flat().map((track) => [track.id, track]),
+    ).values(),
+  ],
+  () => renderRow(recenti, getHistory()),
+);
